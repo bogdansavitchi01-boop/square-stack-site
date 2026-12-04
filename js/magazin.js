@@ -69,6 +69,16 @@ const products = [
         price: 40,
         version: '1.0',
         description: 'Mod tehnologic cu energie, electricitate și blocuri interactive.'
+    },
+    {
+        id: 'electricity',
+        name: 'Electricity',
+        category: 'mod',
+        icon: '⚡',
+        price: 40,
+        version: '1.0',
+        description: 'Sisteme electrice, cabluri și utilaje moderne pentru o bază inteligentă.'
+
     }
 ];
 
@@ -81,7 +91,8 @@ const productPages = {
     'texturi-minereuri': '5index.html',
     'advanced-building': '6index.html',
     'furniture-plus': '7index.html',
-    'technology': '8index.html'
+    'technology': '8index.html',
+    'electricity': '9index.html'
 };
 
 // COȘUL
@@ -119,6 +130,19 @@ function save() {
 // PREȚ
 function money(n) {
     return n.toLocaleString('ro-RO') + ' MDL';
+}
+
+function downloadGame(platform) {
+    const DOWNLOADS = {
+        android: 'https://github.com/bogdansavitchi01-boop/square-stack-multiplayer/releases/latest/download/SquareStack.apk',
+        windows: 'https://github.com/bogdansavitchi01-boop/square-stack-multiplayer/releases/latest/download/SquareStack-Setup.exe'
+    };
+
+    const url = DOWNLOADS[platform];
+
+    if (url) {
+        window.location.href = url;
+    }
 }
 
 // DESCHIDE PAGINA PRODUSULUI
@@ -355,6 +379,19 @@ function renderCart() {
 
     if ($('checkout')) {
         $('checkout').disabled = entries.length === 0;
+    }
+}
+
+function downloadGame(platform) {
+    const DOWNLOADS = {
+        android: 'https://github.com/bogdansavitchi01-boop/square-stack-multiplayer/releases/latest/download/SquareStack.apk',
+        windows: 'https://github.com/bogdansavitchi01-boop/square-stack-multiplayer/releases/latest/download/SquareStack-Setup.exe'
+    };
+
+    const url = DOWNLOADS[platform];
+
+    if (url) {
+        window.location.href = url;
     }
 }
 

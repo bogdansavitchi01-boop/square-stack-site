@@ -1,352 +1,276 @@
 
-"use strict";
+// Square Stack Store 2.2
+// Sistem comun pentru toate paginile produselor
 
-// SQUARE STACK STORE - PRODUCT PAGES
-
-const PRODUCT_DATA = {
-    "skin-explorator": {
-        name: "Skin Explorator",
-        category: "Skin",
+const products = {
+    '1index.html': {
+        id: 'skin-explorator',
+        name: 'Skin Explorator',
+        category: 'Skin',
+        image: 'images/explorator.png.png',
         price: 20,
-        image: "images/explorator.png.png",
-        version: "—",
-        description: "Skin Explorator este un produs digital pentru jucătorii Square Stack. Acesta îți permite să personalizezi aspectul personajului și să îi oferi o identitate vizuală diferită în lumea jocului. Este potrivit pentru cei care preferă explorarea și aventura.",
+        version: '1.0',
+        description: 'Un skin original Square Stack, creat pentru jucătorii care iubesc explorarea lumilor 3D. Potrivit pentru aventuri, descoperirea locurilor noi și construirea propriilor povești.',
         features: [
-            "Skin pentru personajul din Square Stack",
-            "Personalizarea aspectului personajului",
-            "Produs digital",
-            "Preț afișat în MDL"
+            'Design original Square Stack',
+            'Aspect inspirat de exploratori',
+            'Potrivit pentru lumea 3D',
+            'Creat pentru aventuri'
         ]
     },
 
-    "skin-constructor": {
-        name: "Skin Constructor",
-        category: "Skin",
+    '2index.html': {
+        id: 'skin-constructor',
+        name: 'Skin Constructor',
+        category: 'Skin',
+        image: 'images/constructor.png',
         price: 20,
-        image: "images/constructor.png",
-        version: "—",
-        description: "Skin Constructor este destinat jucătorilor care iubesc construcțiile și dezvoltarea propriilor lumi. Poți folosi acest skin pentru a schimba aspectul personajului tău în Square Stack.",
+        version: '1.0',
+        description: 'Un skin creat pentru jucătorii pasionați de construcții. Potrivit pentru proiectarea caselor, clădirilor și orașelor.',
         features: [
-            "Skin pentru personajul din Square Stack",
-            "Aspect cu tematică de construcții",
-            "Produs digital",
-            "Preț afișat în MDL"
+            'Design original',
+            'Tematică de constructor',
+            'Potrivit pentru modul Creative',
+            'Creat pentru Square Stack'
         ]
     },
 
-    "skin-robot": {
-        name: "Skin Robot",
-        category: "Skin",
+    '3index.html': {
+        id: 'skin-robot',
+        name: 'Skin Robot',
+        category: 'Skin',
+        image: 'images/robot.png',
         price: 20,
-        image: "images/robot.png",
-        version: "—",
-        description: "Skin Robot aduce un aspect inspirat de roboți personajului tău din Square Stack. Este o alegere pentru jucătorii care preferă un stil tehnologic.",
+        version: '1.0',
+        description: 'Un personaj robot original pentru Square Stack, cu tematică tehnologică și aspect futurist.',
         features: [
-            "Skin pentru personajul din Square Stack",
-            "Tematică robot",
-            "Produs digital",
-            "Preț afișat în MDL"
+            'Personaj robot original',
+            'Design tehnologic',
+            'Tematică futuristă',
+            'Potrivit pentru multiplayer'
         ]
     },
 
-    "texturi-natura": {
-        name: "Texturi Natură",
-        category: "Pachet de texturi",
+    '4index.html': {
+        id: 'texturi-natura',
+        name: 'Texturi Natură',
+        category: 'Pachet de texturi',
+        image: 'images/texturanatura.png',
         price: 30,
-        image: "images/texturanatura.png",
-        version: "—",
-        description: "Texturi Natură este un pachet digital cu tematică inspirată de mediul natural. Acesta este destinat personalizării aspectului lumii Square Stack.",
+        version: '1.0',
+        description: 'Un pachet demonstrativ de texturi naturale pentru personalizarea mediului din Square Stack.',
         features: [
-            "Pachet digital de texturi",
-            "Tematică inspirată de natură",
-            "Personalizarea aspectului jocului",
-            "Preț afișat în MDL"
+            'Tematică inspirată din natură',
+            'Personalizarea lumii',
+            'Pachet demonstrativ',
+            'Creat pentru Square Stack'
         ]
     },
 
-    "texturi-minereuri": {
-        name: "Texturi Minereuri",
-        category: "Pachet de texturi",
+    '5index.html': {
+        id: 'texturi-minereuri',
+        name: 'Texturi Minereuri',
+        category: 'Pachet de texturi',
+        image: 'images/texturamines.png',
         price: 30,
-        image: "images/texturamines.png",
-        version: "—",
-        description: "Texturi Minereuri este un pachet digital destinat jucătorilor care doresc să personalizeze aspectul materialelor și minereurilor din Square Stack.",
+        version: '1.0',
+        description: 'Pachet demonstrativ de texturi pentru minereurile din Square Stack, cu o tematică vizuală dedicată resurselor subterane.',
         features: [
-            "Pachet digital de texturi",
-            "Tematică de minereuri",
-            "Personalizarea aspectului jocului",
-            "Preț afișat în MDL"
+            'Tematică de minereuri',
+            'Personalizarea resurselor',
+            'Pachet demonstrativ',
+            'Creat pentru Square Stack'
         ]
     },
 
-    "advanced-building": {
-        name: "Advanced Building",
-        category: "Extensie",
+    '6index.html': {
+        id: 'advanced-building',
+        name: 'Advanced Building',
+        category: 'Mod',
+        image: 'images/advancebulding.png',
         price: 40,
-        image: "images/advancebulding.png",
-        version: "1.0",
-        description: "Advanced Building este o extensie Square Stack din categoria construcțiilor. Pagina produsului oferă informații despre extensie și acces rapid la coșul de cumpărături.",
+        version: '1.0',
+        description: 'Un mod dedicat construcțiilor avansate. Include o tematică de construcție cu blocuri noi, sticlă colorată, marmură și uși interactive.',
         features: [
-            "Extensie Square Stack",
-            "Categorie: construcții",
-            "Versiune afișată: 1.0",
-            "Preț afișat în MDL"
+            'Blocuri noi',
+            'Sticlă colorată',
+            'Marmură decorativă',
+            'Uși interactive',
+            'Posibilități suplimentare de design'
         ]
     },
 
-    "furniture-plus": {
-        name: "Furniture Plus",
-        category: "Extensie",
+    '7index.html': {
+        id: 'furniture-plus',
+        name: 'Furniture Plus',
+        category: 'Mod',
+        image: 'images/furniture.png',
         price: 40,
-        image: "images/furniture.png",
-        version: "1.0",
-        description: "Furniture Plus este o extensie Square Stack din categoria mobilierului. Este prezentată în magazin ca produs digital pentru personalizarea experienței de joc.",
+        version: '1.0',
+        description: 'Un pachet de mobilier și decorațiuni pentru casele și clădirile din Square Stack. Amenajează camere și creează spații personalizate.',
         features: [
-            "Extensie Square Stack",
-            "Categorie: mobilier",
-            "Versiune afișată: 1.0",
-            "Preț afișat în MDL"
+            'Mese și scaune',
+            'Canapele',
+            'Mobilier decorativ',
+            'Decorațiuni pentru interior',
+            'Personalizarea locuințelor'
         ]
     },
 
-    "technology": {
-        name: "Technology",
-        category: "Extensie",
+    '8index.html': {
+        id: 'technology',
+        name: 'Technology',
+        category: 'Mod',
+        image: 'images/electriciti.png',
         price: 40,
-        image: "images/electriciti.png",
-        version: "1.0",
-        description: "Technology este o extensie Square Stack din categoria tehnologiei. Consultă informațiile disponibile despre produs înainte de cumpărare.",
+        version: '1.0',
+        description: 'Un mod cu tematică modernă, dedicat tehnologiei și automatizării. Include sisteme de energie, electricitate și blocuri interactive.',
         features: [
-            "Extensie Square Stack",
-            "Categorie: tehnologie",
-            "Versiune afișată: 1.0",
-            "Preț afișat în MDL"
+            'Sisteme de energie',
+            'Electricitate',
+            'Blocuri interactive',
+            'Tematică tehnologică',
+            'Construcții moderne'
+        ]
+    },
+
+    '9index.html': {
+        id: 'electricity',
+        name: 'Electricity',
+        category: 'Mod',
+        icon: '⚡',
+        price: 40,
+        version: '1.0',
+        description: 'Un pachet cu tematică electrică pentru Square Stack. Creează baze moderne, instalații și construcții cu sisteme electrice și utilaje.',
+        features: [
+            'Sisteme electrice',
+            'Cabluri',
+            'Utilaje moderne',
+            'Construcții tehnologice',
+            'Tematică de automatizare'
         ]
     }
 };
 
-const CART_KEY = "square-stack-demo-cart-v2";
+// IDENTIFICAREA PAGINII
+const pageName = window.location.pathname.split('/').pop();
+const product = products[pageName];
 
-const productId = document.body.dataset.productId;
-const product = PRODUCT_DATA[productId];
-const app = document.getElementById("product-page");
+// ELEMENTE HTML
+const $ = id => document.getElementById(id);
 
-function readCart() {
+// AFIȘAREA PRODUSULUI
+function renderProduct() {
+    if (!product) {
+        document.body.innerHTML = '<h1>Produsul nu a fost găsit!</h1>';
+        return;
+    }
+
+    const name = $('product-name');
+    const image = $('product-image');
+    const price = $('product-price');
+    const description = $('product-description');
+    const category = $('product-category');
+    const version = $('product-version');
+    const features = $('product-features');
+
+    if (name) name.textContent = product.name;
+    if (price) price.textContent = product.price + ' MDL';
+    if (description) description.textContent = product.description;
+    if (category) category.textContent = product.category;
+    if (version) version.textContent = 'Versiunea ' + product.version;
+
+    if (image) {
+        if (product.image) {
+            image.src = product.image;
+            image.alt = product.name;
+            image.hidden = false;
+        } else {
+            image.hidden = true;
+        }
+    }
+
+    if (features) {
+        features.replaceChildren();
+
+        product.features.forEach(feature => {
+            const li = document.createElement('li');
+            li.textContent = feature;
+            features.appendChild(li);
+        });
+    }
+
+    updateCartButton();
+}
+
+// COȘUL DE CUMPĂRĂTURI
+const CART_KEY = 'square-stack-demo-cart-v2';
+
+function getCart() {
     try {
-        const cart = JSON.parse(
-            localStorage.getItem(CART_KEY) || "{}"
-        );
-
-        return cart && typeof cart === "object" ? cart : {};
+        return JSON.parse(localStorage.getItem(CART_KEY) || '{}');
     } catch {
         return {};
     }
 }
 
-function updateCartCount() {
-    const cart = readCart();
+function addToCart() {
+    if (!product) return;
 
-    const count = Object.values(cart).reduce(
-        (total, quantity) => total + (Number(quantity) || 0),
-        0
-    );
+    const cart = getCart();
+    const current = Number.isInteger(cart[product.id])
+        ? cart[product.id]
+        : 0;
 
-    const element = document.getElementById("cart-count");
-
-    if (element) {
-        element.textContent = count;
-    }
-}
-
-function addProductToCart() {
-    const cart = readCart();
-
-    cart[productId] =
-        (Number(cart[productId]) || 0) + 1;
-
-    localStorage.setItem(
-        CART_KEY,
-        JSON.stringify(cart)
-    );
-
-    const status = document.getElementById("product-status");
-
-    if (status) {
-        status.textContent =
-            "Produsul a fost adăugat în coș!";
-    }
-
-    updateCartCount();
-}
-
-function renderProduct() {
-    if (!product) {
-        app.innerHTML = `
-            <h1>Produsul nu a fost găsit</h1>
-            <a href="magazin.html">Înapoi la magazin</a>
-        `;
+    if (current >= 99) {
+        alert('Ai atins limita de 99 de bucăți!');
         return;
     }
 
-    app.innerHTML = `
-        <nav class="product-breadcrumb">
-            <a href="magazin.html">Magazin</a>
-            <span>/</span>
-            <span>${product.name}</span>
-        </nav>
+    cart[product.id] = current + 1;
 
-        <section class="product-hero">
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
 
-            <div class="product-image-wrap">
-                <img
-                    class="product-main-image"
-                    src="${product.image}"
-                    alt="${product.name}"
-                    onerror="this.hidden=true; document.getElementById('image-fallback').hidden=false;"
-                >
+    updateCartButton();
 
-                <div id="image-fallback" class="image-fallback" hidden>
-                    Imaginea produsului nu este disponibilă.
-                </div>
-            </div>
+    const message = $('product-message');
 
-            <div class="product-summary">
-
-                <span class="product-category">
-                    ${product.category}
-                </span>
-
-                <h1>${product.name}</h1>
-
-                <p class="product-short-description">
-                    ${product.description}
-                </p>
-
-                <div class="product-price">
-                    ${product.price} MDL
-                </div>
-
-                <p class="product-tax-note">
-                    Preț afișat în lei moldovenești.
-                </p>
-
-                <button class="product-button" id="add-product">
-                    Adaugă în coș
-                </button>
-
-                <a class="product-button secondary" href="magazin.html">
-                    Înapoi la magazin
-                </a>
-
-                <p id="product-status" class="product-status"></p>
-
-                <p class="cart-link">
-                    Produse în coș:
-                    <strong id="cart-count">0</strong>
-                    ·
-                    <a href="magazin.html">Vezi coșul</a>
-                </p>
-
-            </div>
-        </section>
-
-        <section class="product-section">
-            <h2>Despre produs</h2>
-            <p>${product.description}</p>
-        </section>
-
-        <section class="product-section">
-            <h2>Caracteristici și avantaje</h2>
-
-            <ul class="feature-list">
-                ${product.features.map(feature =>
-                    `<li>${feature}</li>`
-                ).join("")}
-            </ul>
-        </section>
-
-        <section class="product-info-grid">
-
-            <article class="info-card">
-                <span>Categorie</span>
-                <strong>${product.category}</strong>
-            </article>
-
-            <article class="info-card">
-                <span>Preț</span>
-                <strong>${product.price} MDL</strong>
-            </article>
-
-            <article class="info-card">
-                <span>Versiune</span>
-                <strong>${product.version}</strong>
-            </article>
-
-            <article class="info-card">
-                <span>Compatibilitate</span>
-                <strong>Square Stack</strong>
-            </article>
-
-        </section>
-
-        <section class="product-section">
-            <h2>Instalare și utilizare</h2>
-
-            <p>
-                Instrucțiunile exacte de instalare vor fi adăugate
-                în funcție de tipul produsului. Informațiile
-                confirmate vor apărea aici.
-            </p>
-        </section>
-
-        <section class="product-section faq-section">
-            <h2>Întrebări frecvente</h2>
-
-            <details>
-                <summary>Cum cumpăr produsul?</summary>
-                <p>
-                    Apasă butonul Adaugă în coș și continuă
-                    din pagina magazinului.
-                </p>
-            </details>
-
-            <details>
-                <summary>Unde găsesc coșul?</summary>
-                <p>
-                    Revino la magazin folosind butonul
-                    Vezi coșul.
-                </p>
-            </details>
-
-            <details>
-                <summary>Este un produs digital?</summary>
-                <p>
-                    Produsele din acest catalog sunt prezentate
-                    ca produse digitale Square Stack.
-                </p>
-            </details>
-        </section>
-
-        <section class="product-bottom">
-            <h2>Pregătit să încerci produsul?</h2>
-
-            <p>
-                Adaugă produsul în coș și continuă cumpărăturile.
-            </p>
-
-            <button class="product-button" id="add-product-bottom">
-                Adaugă în coș
-            </button>
-        </section>
-    `;
-
-    document.getElementById("add-product")
-        .addEventListener("click", addProductToCart);
-
-    document.getElementById("add-product-bottom")
-        .addEventListener("click", addProductToCart);
-
-    updateCartCount();
+    if (message) {
+        message.textContent =
+            product.name + ' a fost adăugat în coș!';
+    }
 }
 
+// ACTUALIZARE BUTON
+function updateCartButton() {
+    const button = $('add-to-cart');
+    if (!button || !product) return;
+
+    const cart = getCart();
+    const quantity = cart[product.id] || 0;
+
+    button.textContent = quantity > 0
+        ? 'Adaugă încă un produs (' + quantity + ' în coș)'
+        : 'Adaugă în coș';
+}
+
+// BUTON CUMPĂRARE
+const addButton = $('add-to-cart');
+
+if (addButton) {
+    addButton.addEventListener('click', addToCart);
+}
+
+// ÎNAPOI LA MAGAZIN
+const backButton = $('back-to-store');
+
+if (backButton) {
+    backButton.addEventListener('click', () => {
+        window.location.href = 'index.html';
+    });
+}
+
+// PORNIRE
 renderProduct();
+
+console.log('Square Stack Product Page pornit!');
