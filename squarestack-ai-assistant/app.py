@@ -53,6 +53,7 @@ def relevant_docs(query, limit=3):
     return [{"filename": n, "excerpt": text[:1200]} for _, n, text in scored[:limit]]
 
 def model_reply(prompt):
+    """Run only a trained local checkpoint. No remote AI service is used."""
     if not MODEL_PATH.exists():
         return None
     try:
@@ -68,6 +69,52 @@ def model_reply(prompt):
         return decode(out[0].tolist()[ids.shape[1]:]).strip()
     except Exception as exc:
         return f"Modelul local nu a putut fi încărcat: {type(exc).__name__}."
+
+def local_reply(message, history, docs, memories):
+    """Transparent deterministic assistant while the from-scratch model is untrained."""
+    q = message.strip()
+    low = q.lower()
+    if docs:
+        excerpts = "\\n\\n".join(
+            f"Documentul «{d['filename']}»: {d['excerpt'][:900]}" for d in docs
+        )
+        return ("Am găsit informații relevante în documentele încărcate. Iată fragmentele potrivite:\\n\\n"
+                + excerpts + "\\n\\nDacă vrei, întreabă-mă despre un anumit fragment.")
+    if re.search(r"\\b(salut|bună|buna|hei|hello|ceau)\\b", low):
+        return "Salut! Sunt SquareStack AI. Sunt încă în dezvoltare, dar pot răspunde la întrebări simple și pot căuta în documentele încărcate. Ce vrei să facem?"
+    if any(x in low for x in ["cine ești", "cine esti", "ce ești", "ce esti", "numele tău", "numele tau"]):
+        return "Sunt SquareStack AI, un asistent experimental independent. Nu folosesc OpenAI. Motorul meu Transformer a fost construit de la zero, dar încă trebuie antrenat cu un set mare de date."
+    if any(x in low for x in ["ce poți face", "ce poti face", "ajutor", "help"]):
+        return "Momentan pot:\\n• păstra istoricul conversației;\\n• salva notițe în memoria locală;\\n• căuta fragmente relevante în fișiere TXT, MD și CSV încărcate;\\n• răspunde la câteva întrebări simple.\\n\\nModelul Transformer propriu este încă neantrenat."
+    if re.search(r"\\b(ora|data de azi|ce zi este)\\b", low):
+        return "Nu am încă acces la un ceas sau calendar live în această versiune. Pot însă să te ajut cu alte întrebări."
+    # Safely handle basic arithmetic expressions without eval().
+    match = re.fullmatch(r"\\s*(?:cât face\\s+|cat face\\s+)?(-?\\d+(?:[.,]\\d+)?)\\s*([+*/x])\\s*(-?\\d+(?:[.,]\\d+)?)\\s*\\??\\s*", low)
+    if match:
+        a = float(match.group(1).replace(",", "."))
+        b = float(match.group(3).replace(",", "."))
+        op = match.group(2)
+        if op == "/" and b == 0:
+            return "Nu se poate împărți la zero."
+        result = a+b if op == "+" else a-b if op == "-" else a*b if op in ("*", "x") else a/b
+        return f"Rezultatul este {result:g}."
+    if any(x in low for x in ["mulțumesc", "multumesc", "mersi"]):
+        return "Cu plăcere! Mai ai vreo întrebare?"
+    if any(x in low for x in ["de ce", "cum", "explică", "explica", "ce înseamnă", "ce inseamna"]):
+        previous = [r["content"] for r in history[-4:] if r["role"] == "user"]
+        context = (" Am și mesajele anterioare din această conversație." if len(previous) > 1 else "")
+        return ("Aș vrea să-ți dau o explicație corectă, dar modelul meu lingvistic încă nu a fost antrenat suficient. "
+                "În acest moment nu pot inventa un răspuns sigur. Poți încărca un document cu informații despre subiect, "
+                "iar eu voi căuta în el." + context)
+    if memories:
+        saved = "\\n".join("• " + m["note"] for m in memories[:4])
+        return ("Am primit mesajul tău: «" + q + "».\\n\\n"
+                "Am și aceste notițe salvate pentru conversația noastră:\\n" + saved +
+                "\\n\\nMotorul Transformer este încă în etapa de antrenare; răspunsurile mele sunt momentan limitate.")
+    return ("Am înțeles mesajul tău: «" + q + "».\\n\\n"
+            "Încă nu am un model lingvistic antrenat suficient pentru a genera răspunsuri libere. "
+            "Acum pot procesa întrebări simple și căuta informații în documentele tale. "
+            "Pentru a deveni un asistent conversațional adevărat, trebuie să antrenăm Transformer-ul cu un corpus mare de texte.")
 
 @app.get("/health")
 def health():
@@ -100,34 +147,47 @@ def messages(cid: str):
 @app.post("/api/chat")
 def chat(req: ChatRequest):
     msg = req.message.strip()
-    if not msg or len(msg) > 8000: raise HTTPException(400, "Mesaj invalid sau prea lung.")
+    if not msg or len(msg) > 8000:
+        raise HTTPException(400, "Mesaj invalid sau prea lung.")
     cid = req.conversation_id or str(uuid.uuid4())
     with db() as c:
         exists = c.execute("SELECT id FROM conversations WHERE id=?", (cid,)).fetchone()
-        if not exists: c.execute("INSERT INTO conversations VALUES(?,?,?)", (cid, msg[:60], now()))
+        if not exists:
+            c.execute("INSERT INTO conversations VALUES(?,?,?)", (cid, msg[:60], now()))
         c.execute("INSERT INTO messages(conversation_id,role,content,created_at) VALUES(?,?,?,?)",
                   (cid, "user", msg, now()))
-        history = c.execute("SELECT role,content FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 8", (cid,)).fetchall()
+        history = c.execute(
+            "SELECT role,content FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 12",
+            (cid,)
+        ).fetchall()
+        memories = c.execute(
+            "SELECT note FROM memory WHERE conversation_id=? ORDER BY id DESC LIMIT 8",
+            (cid,)
+        ).fetchall()
+    history = list(reversed(history))
     docs = relevant_docs(msg)
-    mem = []
-    with db() as c:
-        mem = c.execute("SELECT note FROM memory WHERE conversation_id=? ORDER BY id DESC LIMIT 8", (cid,)).fetchall()
-    prompt = "Asistent SquareStack AI în limba română.\n" + "\n".join(f"{r['role']}: {r['content']}" for r in reversed(history))
-    generated = model_reply(prompt)
-    if generated:
-        answer = generated
-    elif docs:
-        answer = "Am găsit informații în documentele tale, dar modelul Transformer propriu nu este încă antrenat.\n\n" + "\n\n".join(f"Din {d['filename']}: {d['excerpt'][:700]}" for d in docs)
+    # Use the trained local Transformer only when a checkpoint exists.
+    prompt_parts = ["Asistent SquareStack AI în limba română."]
+    if memories:
+        prompt_parts.append("Notițe salvate: " + " | ".join(m["note"] for m in memories))
+    prompt_parts.extend(f"{r['role']}: {r['content']}" for r in history)
+    generated = model_reply("\\n".join(prompt_parts))
+    if generated and len(generated.strip()) > 2:
+        answer = generated.strip()
+        engine = "local-transformer"
     else:
-        answer = ("Sunt SquareStack AI, în versiune experimentală. Modelul meu Transformer este creat, "
-                  "dar încă nu a fost antrenat suficient pentru conversații inteligente. "
-                  "Poți adăuga documente și putem pregăti corpusul de antrenare. "
-                  "Nu folosesc OpenAI.")
+        answer = local_reply(msg, history, docs, memories)
+        engine = "local-rules-and-retrieval"
     with db() as c:
         c.execute("INSERT INTO messages(conversation_id,role,content,created_at) VALUES(?,?,?,?)",
                   (cid, "assistant", answer, now()))
-    return {"conversation_id":cid, "answer":answer, "model_trained":MODEL_PATH.exists(),
-            "documents_used":[d["filename"] for d in docs]}
+    return {
+        "conversation_id": cid,
+        "answer": answer,
+        "model_trained": MODEL_PATH.exists(),
+        "engine": engine,
+        "documents_used": [d["filename"] for d in docs]
+    }
 
 @app.post("/api/documents")
 async def upload_document(file: UploadFile = File(...)):
