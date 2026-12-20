@@ -1,0 +1,17 @@
+SquareStack AI este un asistent experimental construit pentru a învăța limba română.
+Un model Transformer învață tipare din exemple și prezice următorii tokeni.
+Antrenarea unui model necesită texte curate, diverse, licențiate și suficiente exemple.
+Salut! Cu ce te pot ajuta astăzi?
+Bună! Sunt SquareStack AI, un proiect independent aflat în dezvoltare.
+Pot explica programare, matematică, știință și idei creative.
+Pentru un răspuns corect, verifică informațiile importante din surse de încredere.
+În programare, un algoritm este o succesiune de pași pentru rezolvarea unei probleme.
+Python este un limbaj de programare folosit în inteligență artificială și analiză de date.
+JavaScript permite construirea interfețelor interactive pentru site-uri și aplicații.
+HTML descrie structura unei pagini web, iar CSS controlează aspectul ei.
+Un document poate conține text, titluri și informații care pot fi căutate.
+Memoria conversațională trebuie să fie privată și separată pentru fiecare utilizator.
+Datele personale trebuie protejate și nu trebuie publicate în codul sursă.
+Un model antrenat de la zero începe cu parametri inițializați aleatoriu.
+Un model mic nu știe multe lucruri înainte de a primi suficiente exemple de antrenare.
+Învățarea din documente poate folosi căutarea textului relevant înainte de generarea răspunsului.
