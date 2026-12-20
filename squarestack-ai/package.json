@@ -1,0 +1,19 @@
+{
+  "name": "squarestack-ai-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SquareStack AI MCP app for validating and packaging Square Stack mods.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "express": "^4.21.2",
+    "jszip": "^3.10.1",
+    "zod": "^3.24.2"
+  }
+}
