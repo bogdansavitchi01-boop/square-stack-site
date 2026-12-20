@@ -1,4 +1,4 @@
-import os, sqlite3, uuid, pathlib, re
+import os, sqlite3, uuid, pathlib, re, subprocess, sys, threading
 from datetime import datetime, timezone
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse
@@ -115,6 +115,70 @@ def local_reply(message, history, docs, memories):
             "Încă nu am un model lingvistic antrenat suficient pentru a genera răspunsuri libere. "
             "Acum pot procesa întrebări simple și căuta informații în documentele tale. "
             "Pentru a deveni un asistent conversațional adevărat, trebuie să antrenăm Transformer-ul cu un corpus mare de texte.")
+
+
+# Document-to-training pipeline. PyTorch must be installed for this to run.
+TRAIN_LOCK = threading.Lock()
+TRAIN_STATE = {"running": False, "status": "idle", "message": "Antrenarea nu a fost pornită.", "step": 0, "steps": 0, "loss": None}
+TRAIN_LOG = DATA_DIR / "training.log"
+
+def run_training(steps):
+    try:
+        with db() as c:
+            rows = c.execute("SELECT filename,content FROM documents ORDER BY created_at").fetchall()
+        if not rows:
+            raise RuntimeError("Nu există documente încărcate pentru antrenare.")
+        corpus = "\\n\\n".join(f"### {r['filename']}\\n{r['content']}" for r in rows)
+        corpus_path = DATA_DIR / "uploaded-corpus.txt"
+        corpus_path.write_text(corpus, encoding="utf-8")
+        if len(corpus.encode("utf-8")) < 2000:
+            raise RuntimeError("Corpusul este prea mic. Încarcă mai mult text variat.")
+        command = [sys.executable, str(ROOT / "train.py"), "--data", str(corpus_path),
+                   "--steps", str(steps), "--out", str(MODEL_PATH)]
+        TRAIN_STATE.update({"status":"running", "message":"Antrenarea Transformerului a început.",
+                            "step":0, "steps":steps, "loss":None})
+        with open(TRAIN_LOG, "w", encoding="utf-8") as log:
+            proc = subprocess.Popen(command, cwd=str(ROOT), stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True, bufsize=1)
+            for line in proc.stdout:
+                log.write(line); log.flush()
+                m = re.search(r"pas (\\d+)/(\\d+) - loss ([0-9.]+)", line)
+                if m:
+                    TRAIN_STATE.update({"step":int(m.group(1)), "steps":int(m.group(2)),
+                                        "loss":float(m.group(3)), "message":line.strip()})
+            code = proc.wait()
+        if code != 0:
+            tail = TRAIN_LOG.read_text(encoding="utf-8", errors="replace")[-1500:]
+            raise RuntimeError(tail or f"Antrenarea a eșuat (cod {code}).")
+        TRAIN_STATE.update({"running":False, "status":"completed",
+                            "message":"Antrenarea s-a încheiat. Modelul a fost salvat.",
+                            "step":steps, "steps":steps, "model_exists":MODEL_PATH.exists()})
+    except Exception as exc:
+        TRAIN_STATE.update({"running":False, "status":"error", "message":str(exc),
+                            "model_exists":MODEL_PATH.exists()})
+    finally:
+        TRAIN_LOCK.release()
+
+@app.post("/api/train")
+def start_training(payload: dict = None):
+    payload = payload or {}
+    try:
+        steps = int(payload.get("steps", 3000))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Număr de pași invalid.")
+    if not 10 <= steps <= 5000:
+        raise HTTPException(400, "Alege între 10 și 5000 de pași.")
+    if not TRAIN_LOCK.acquire(blocking=False):
+        return {"status":"running", "message":"Antrenarea este deja în curs."}
+    TRAIN_STATE.update({"running":True, "status":"starting", "message":"Pornesc antrenarea.",
+                        "step":0, "steps":steps, "loss":None})
+    threading.Thread(target=run_training, args=(steps,), daemon=True).start()
+    return {"status":"started", "message":"Antrenarea a pornit.", "steps":steps}
+
+@app.get("/api/train/status")
+def training_status():
+    return {**TRAIN_STATE, "model_exists":MODEL_PATH.exists(),
+            "corpus_exists":(DATA_DIR / "uploaded-corpus.txt").exists()}
 
 @app.get("/health")
 def health():
