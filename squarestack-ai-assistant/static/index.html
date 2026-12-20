@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SquareStack AI</title><style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#191e2a;--line:#2b3445;--text:#edf2fb;--muted:#9ca9bd;--accent:#7c8cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui, sans-serif;height:100vh;display:flex}
+aside{width:270px;background:#141923;border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}
+.brand{font-size:20px;font-weight:750}.sub{font-size:12px;color:var(--muted)}button,.upload{background:#252d3d;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px;cursor:pointer}
+button.primary{background:var(--accent);color:#10131b;border:0;font-weight:700}main{flex:1;display:flex;flex-direction:column;min-width:0}.top{padding:15px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.status{font-size:12px;color:#f4c979}
+#messages{flex:1;overflow:auto;padding:24px max(18px,calc((100% - 820px)/2));display:flex;flex-direction:column;gap:16px}.bubble{white-space:pre-wrap;line-height:1.55;padding:14px 16px;border:1px solid var(--line);border-radius:15px;max-width:850px}.user{align-self:flex-end;background:#222c43}.assistant{align-self:flex-start;background:var(--panel)}
+.composer{padding:16px;display:flex;gap:10px;max-width:900px;width:100%;margin:0 auto}.composer textarea{flex:1;resize:none;min-height:48px;max-height:150px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:13px;font:inherit}
+.small{font-size:12px;color:var(--muted)}.history{overflow:auto;flex:1}.history button{width:100%;text-align:left;margin-bottom:6px}.file{display:none}
+@media(max-width:650px){aside{width:66px;padding:12px 7px;align-items:center}aside .brand,aside .sub,aside .history,aside .upload span{display:none}aside button{font-size:11px;padding:9px 5px}#messages{padding:16px 12px}.composer{padding:10px}}
+</style></head><body>
+<aside><div class="brand">⬡ SquareStack</div><div class="sub">AI independent · fără OpenAI</div><button class="primary" id="new">＋ Chat nou</button><div class="sub">CONVERSAȚII</div><div class="history" id="history"></div><label class="upload"><span>＋ Încarcă document</span><input class="file" id="file" type="file" accept=".txt,.md,.csv"></label><div class="small" id="docstatus">Memorie locală · SQLite</div></aside>
+<main><header class="top"><strong>SquareStack AI</strong><span class="status" id="status">Model propriu: în pregătire</span></header><section id="messages"><div class="bubble assistant">Salut! Sunt SquareStack AI. Modelul Transformer este construit de la zero, iar acum pregătim antrenarea lui. Poți testa interfața și încărca documente text.</div></section><form class="composer" id="form"><textarea id="prompt" placeholder="Scrie un mesaj..." required></textarea><button class="primary">Trimite</button></form></main>
+<script>
+let cid=null;const $=id=>document.getElementById(id);
+function add(role,text){let d=document.createElement('div');d.className='bubble '+role;d.textContent=text;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
+async function refresh(){let r=await fetch('/api/conversations');let a=await r.json();$('history').innerHTML='';a.forEach(x=>{let b=document.createElement('button');b.textContent=x.title;b.onclick=async()=>{cid=x.id;$('messages').innerHTML='';let m=await fetch('/api/conversations/'+cid+'/messages').then(r=>r.json());m.forEach(v=>add(v.role,v.content))};$('history').appendChild(b)})}
+$('new').onclick=async()=>{cid=await fetch('/api/conversations',{method:'POST'}).then(r=>r.json()).then(x=>x.id);$('messages').innerHTML='';add('assistant','Conversație nouă. Cu ce te pot ajuta?');refresh()};
+$('form').onsubmit=async e=>{e.preventDefault();let msg=$('prompt').value.trim();if(!msg)return;$('prompt').value='';add('user',msg);$('status').textContent='Se procesează…';try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,conversation_id:cid})});let x=await r.json();cid=x.conversation_id;add('assistant',x.answer);$('status').textContent=x.model_trained?'Model propriu încărcat':'Model propriu: neantrenat';refresh()}catch(err){add('assistant','Eroare de conexiune. Încearcă din nou.');$('status').textContent='Offline'}};
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;let fd=new FormData();fd.append('file',f);let r=await fetch('/api/documents',{method:'POST',body:fd});let x=await r.json();$('docstatus').textContent=r.ok?'Document adăugat: '+x.filename:(x.detail||'Eroare');};
+refresh();
+</script></body></html>
